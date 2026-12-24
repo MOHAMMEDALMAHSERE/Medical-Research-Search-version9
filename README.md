@@ -18,8 +18,6 @@ Search 1,000 BEIR TREC-COVID records in a local Flask application. The system ke
 | Positional index | [Build, search and reload](engine.py) · [Persistence tests](test_phase2.py) |
 | Web interface | [Flask routes](app.py) · [Desktop](evidence/evaluation-1360.png) · [Mobile](evidence/evaluation-360.png) · [Browser checks](browser_test.py) |
 
-The [Final_Submission folder](Final_Submission/) archives Phase 1 only. Its deadlines and submission links apply to the earlier milestone. The [Phase 1 snapshot](https://github.com/MOHAMMEDALMAHSERE/Medical-Research-Search-version9/tree/ce88009) preserves the original documentation.
-
 ## Start
 
 Extract the whole ZIP. Use Python 3.10 or later (tested on 3.12). Windows users can double-click Start.bat or run these commands in PowerShell from this folder.
@@ -147,4 +145,4 @@ Search for coronavirus transmission with expansion on. Inspect the highlighted p
 
 The [project PDF](docs/Phase2_Project.pdf) lists the team, completed work and evaluation results. Open [the local team page](http://127.0.0.1:5050/demo) after startup. Select the current speaker and stay in that browser tab. Use an overlay in the recording when switching to code. The team video is a separate deliverable.
 
-Sources include [BEIR TREC-COVID queries and corpus](https://huggingface.co/datasets/BeIR/trec-covid), the judgments linked above, Dr. Manar Mizher’s chapters 3–7 and Phase 2 guide, [Flask](https://flask.palletsprojects.com/), [scikit-learn](https://scikit-learn.org/), [NLTK](https://www.nltk.org/) and Python gzip. Observe the original collection and article terms before redistribution. ChatGPT assisted with implementation, interface design, testing, analysis and documentation.
+Sources include [BEIR TREC-COVID queries and corpus](https://huggingface.co/datasets/BeIR/trec-covid), the judgments linked above, Dr. Manar Mizher’s chapters 3–7 and Phase 2 guide, [Flask](https://flask.palletsprojects.com/), [scikit-learn](https://scikit-learn.org/), [NLTK](https://www.nltk.org/) and Python gzip. Observe the original collection and article terms before redistribution.
