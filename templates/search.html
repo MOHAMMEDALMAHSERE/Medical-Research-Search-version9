@@ -5,9 +5,9 @@
 <circle cx="{{x}}" cy="{{y}}" r="3" fill="#d5f3aa"/><circle cx="{{x}}" cy="{{180-y}}" r="3" fill="#81c6c3"/>{% endfor %}
 </svg>
 <small>TREC-COVID &nbsp; / &nbsp; 1,000 DOCUMENTS</small>
-<h1>Search the literature</h1>
+<h1>Search &amp; Query Modes</h1>
 <p>Explore biomedical papers by topic, phrase or distance between terms.</p></section>
-<form class="panel" action="/" role="search">
+<form class="panel" action="/search" role="search">
 <div class="line">
 <select name="mode" aria-label="Search mode" id="mode">{% for m in modes %}<option {{'selected' if mode==m}}>{{m}}</option>{% endfor %}</select>
 <input id="q" type="search" name="q" aria-label="Search papers" value="{{q}}" placeholder="{{examples.get(mode,'')}}" maxlength="500">
@@ -25,15 +25,15 @@
 {% if error %}<p role="alert" class="error">{{error}}</p>
 {% elif 'q' not in request.args %}
 <div class="facts"><span><b>1,000</b> articles</span><span><b>{{'{:,}'.format(vocab)}}</b> TF-IDF features</span><span><b>{{'{:,}'.format(terms_count)}}</b> positional terms</span><span><b>5</b> search modes</span></div>
-<a class="spotlight" href="{{url_for('home',q='are there serological tests that detect antibodies to coronavirus?',expand='on',method='v3')}}">
+<a class="spotlight" href="{{url_for('search',q='are there serological tests that detect antibodies to coronavirus?',expand='on',method='v3')}}">
 <div><small>Featured experiment · Q7</small>
 <h3>Which words did the first five papers suggest?</h3>Inspect feedback for a search about antibody testing.</div>
 <strong>Run V3 ↗</strong></a>
 <h2>Try a search</h2>
-<div class="grid">{% for m in ['Ranked','Exact phrase','Proximity','Boolean'] %}<a class="card" href="{{url_for('home',mode=m,q=examples[m])}}"><small>{{m}} ↗</small><strong>{{examples[m]}}</strong></a>{% endfor %}</div>
+<div class="grid">{% for m in ['Ranked','Exact phrase','Proximity','Boolean'] %}<a class="card" href="{{url_for('search',mode=m,q=examples[m])}}"><small>{{m}} ↗</small><strong>{{examples[m]}}</strong></a>{% endfor %}</div>
 {% else %}
 {% if expand %}
-<aside>{{'Revised query' if added else 'No new terms available'}} · <b>{{revised}}</b>{% if added %}<br>Added terms · {{added|join(', ')}} · {{weight}}× weight{% endif %}{% if skipped %}<br>Skipped · {{skipped|join(', ')}}{% endif %}{{sources(trace)}}<a class="reset" href="{{url_for('home',q=q,k=k)}}">Run original query →</a></aside>{% endif %}
+<aside>{{'Revised query' if added else 'No new terms available'}} · <b>{{revised}}</b>{% if added %}<br>Added terms · {{added|join(', ')}} · {{weight}}× weight{% endif %}{% if skipped %}<br>Skipped · {{skipped|join(', ')}}{% endif %}{{sources(trace)}}<a class="reset" href="{{url_for('search',q=q,k=k)}}">Run original query →</a> <a class="pill" href="{{url_for('reformulation',q=q,method=method)}}">Compare top five →</a></aside>{% endif %}
 {% if total %}
 <h2>{{total}} {{'result' if total==1 else 'results'}} <span> / {{mode}} · {{'%.1f'|format(elapsed)}} ms</span></h2>
 {% for r in rows %}
@@ -42,7 +42,7 @@
 <h3 class="paper-title"><a href="/paper/{{r.document_id}}" target="_blank" rel="noopener">{{r.title}} ↗</a></h3><p>{{r.snippet}}</p>{% if r.long %}
 <details>
 <summary>Read full record</summary><p>{{r.text}}</p></details>{% endif %}</article>{% endfor %}
-{% for n in [page-1,page+1] %}{% if n>0 and (n-1)*10<total %}<a class="pill" href="{{url_for('home',mode=mode,q=q,page=n,k=k,method=method,expand='on' if expand else 'off')}}">{{'← Previous' if n<page else 'Next →'}}</a>{% endif %}{% endfor %}
+{% for n in [page-1,page+1] %}{% if n>0 and (n-1)*10<total %}<a class="pill" href="{{url_for('search',mode=mode,q=q,page=n,k=k,method=method,expand='on' if expand else 'off')}}">{{'← Previous' if n<page else 'Next →'}}</a>{% endif %}{% endfor %}
 {% else %}
 <aside>No matches. Try fewer terms or a wider proximity window.</aside>{% endif %}
 {% endif %}

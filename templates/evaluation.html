@@ -1,5 +1,5 @@
 <small>TREC-COVID &nbsp; / &nbsp; TOP 5</small>
-<h1>Retrieval evaluation</h1>
+<h1>Search Evaluation</h1>
 <div class="switch"><a class="pill {{'chosen' if not extra}}" href="/evaluation">Coursework · 5</a>
 <a class="pill {{'chosen' if extra}}" href="/evaluation?group=extra&topic=7">Additional check · 41</a></div>
 <p>{% if extra %}These 41 other topics have judged positives in the sample. Their results are separate from the coursework means.{% else %}Original uses TF-IDF alone. V1 adds full-weight terms. V2 uses a weighted dictionary. V3 combines dictionary terms with feedback from the first five papers.{% endif %}</p>
@@ -34,6 +34,8 @@
 {% if version=='v3' %}{{sources(case)}}{% endif %}
 <details>
 <summary>{{case.relevant|length}} judged relevant documents</summary>{{case.relevant|join(' · ')}}</details>
+<article class="matrix"><table><thead><tr><th>Q{{case.qid}}</th><th>Baseline</th><th>Reformulated</th></tr></thead>
+<tbody>{% for metric in ['Precision@5','Recall@5','F1@5'] %}{% set j=loop.index0 %}<tr><th>{{metric}}</th>{% for run in case.runs %}<td>{{'%.3f'|format(run.scores[j])}}</td>{% endfor %}</tr>{% endfor %}</tbody></table></article>
 <div class="grid">{% for r in case.runs %}
 <article><small>{{version|upper if r.label=='Expanded' else 'Original'}}</small>
 <h3>{{r.query}}</h3>

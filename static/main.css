@@ -785,3 +785,47 @@ footer a,
         padding: 13px
     }
 }
+
+/* Six sections based on the course demonstration. */
+body {background:#fbfaf3;color:#112d36}
+header {background:#064e49;color:#fff;border:0}
+nav {min-height:72px}
+.tabs {gap:3px}
+.tabs a {padding:9px 11px;border-radius:7px;font-size:15px}
+.tabs a:hover,.tabs a.active {background:#d5f2e4;color:#08453e}
+.brand {gap:9px;font-size:22px}
+h1 {font-size:clamp(33px,4vw,48px);font-weight:bold}
+main>h1 {padding-bottom:13px;border-bottom:2px solid #70a194;margin-bottom:22px}
+.lead {font-size:18px;margin-bottom:32px}
+.launch {display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.launch a,article,.card,.panel {border-radius:10px;border:1px solid #b6d0c6;overflow:hidden}
+.launch a {background:#fffef9;transition:box-shadow .18s}
+.launch h2 {background:#d8eee4;margin:0;padding:14px 19px;font-size:26px;font-weight:bold}
+.launch h2 span {float:right;color:#17665a}
+.launch p {padding:18px 19px 25px;margin:0;color:#253d40}
+.launch a:hover,.launch a:focus-visible {box-shadow:0 5px 16px #165d5126;border-color:#398878}
+.launch a:hover h2 {background:#bde4d0}
+.hero h1 {max-width:75%}
+.hero {border-radius:12px}
+.run a.hit {display:block}
+.run h2,.sizes+.grid h2 {margin:18px 0 8px}
+.run h2 {font-size:24px}
+.run h3 {min-height:3.45em;font-size:19px}
+.run a:hover {text-decoration:underline}
+.sizes>div {display:grid;grid-template-columns:155px 1fr 156px;gap:18px;align-items:center;margin:16px 0}
+.sizes span,.sizes i {display:block;background:#e4edea;height:23px;border-radius:5px}
+.sizes i {background:#096457}
+.sizes div+div i {background:#65bba2}
+.sizes code {font-size:14px;text-align:right}
+.matrix thead {background:#deefe7}
+@media(max-width:1080px){nav{flex-direction:column;padding:15px 0}.launch{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:760px){
+ .launch{grid-template-columns:1fr;gap:15px}
+ .tabs{display:grid;grid-template-columns:repeat(3,1fr);width:100%;text-align:center}
+ .tabs a{padding:8px 0;font-size:clamp(12px,3.6vw,15px)}
+ .hero h1{max-width:100%}
+ .sizes>div{grid-template-columns:1fr auto;gap:7px}
+ .sizes span{grid-row:2;grid-column:1/-1}
+ .sizes code{font-size:12px}
+ .run h3{min-height:auto}
+}

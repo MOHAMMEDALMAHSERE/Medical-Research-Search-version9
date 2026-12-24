@@ -1,0 +1,13 @@
+<small>Chapter 6 &nbsp; / &nbsp; Positional index</small>
+<h1>Index Compression</h1>
+<article class="sizes">
+{% for label,n in [('Original JSON',stats.original),('Compressed gzip',stats.compressed)] %}
+<div><strong>{{label}}</strong><span><i style="width:{{100*n/stats.original}}%"></i></span><code>{{'{:,}'.format(n)}} bytes</code></div>
+{% endfor %}
+<p>Compressing the index saves {{'{:,}'.format(stats.original-stats.compressed)}} bytes.</p>
+</article>
+<div class="grid">
+<article><small>Compression ratio</small><h2>{{'%.2f'|format(stats.ratio)}} : 1</h2><p>Original size ÷ compressed size</p></article>
+<article><small>Space saved</small><h2>{{'%.2f'|format(stats.saving)}}%</h2><p>(1 − compressed size ÷ original size) × 100</p></article>
+</div>
+{% if stats.lossless %}<aside><strong>✓ Restored index matches the original</strong><br>Decompressed bytes and parsed postings both match the original JSON.</aside>{% else %}<div class="error">Index verification failed.</div>{% endif %}

@@ -1,0 +1,23 @@
+<small>Chapter 5 &nbsp; / &nbsp; Ranked search</small>
+<h1>Query Reformulation</h1>
+<form action="/reformulation">
+<label for="rq">Original query</label>
+<div class="line"><input id="rq" name="q" value="{{q}}" maxlength="500">
+<select name="method" aria-label="Expansion method">
+<option value="v3" {{'selected' if method=='v3'}}>V3 · Feedback</option>
+<option value="v2" {{'selected' if method=='v2'}}>V2 · Dictionary</option></select>
+<button>Compare</button></div></form>
+{% if error %}<div class="error" role="alert">{{error}}</div>
+{% else %}
+<aside><strong>Added terms · {{added|join(', ') or 'None'}}</strong> &nbsp; / &nbsp; {{'0.25× weight' if added else 'Original query retained'}}{{sources(trace)}}</aside>
+<div class="grid">
+{% for label,query,rows in runs %}
+<article class="run"><small>{{label}} query</small><h3>{{query}}</h3>
+<h2>{{'Baseline' if loop.first else 'Reformulated'}} Top 5</h2>
+{% for row in rows %}{% set old=ranks.get(row.document_id) %}
+<a class="hit {{'positive' if not old else 'neutral'}}" href="/paper/{{row.document_id}}" target="_blank" rel="noopener">
+<code>{{loop.index}} / {{row.document_id}} · {{'%.4f'|format(row.score)}}{% if not old %} · New{% elif old!=loop.index %} · Was #{{old}}{% endif %}</code><br>{{row.title}} ↗</a>
+{% else %}<p>No matches. Try different terms.</p>{% endfor %}</article>
+{% endfor %}</div>
+<p>Green marks papers entering the top five. Scores show cosine similarity. <a class="pill" href="/evaluation">Check judged topics →</a></p>
+{% endif %}

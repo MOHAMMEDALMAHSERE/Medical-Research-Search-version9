@@ -1,5 +1,5 @@
 <small>CHAPTERS 6 & 7</small>
-<h1>Index lab</h1>
+<h1>Text Processing &amp; Positional Index</h1>
 <form action="/index">
 <h2>Phrase trace</h2>
 <article>
@@ -20,6 +20,7 @@
 {% endfor %}</div>
 {% else %}<p>No matches. Try “immune response”.</p>{% endif %}
 <p>Positions start at zero and retain stopwords. One unused position separates the title and abstract.</p>
+<aside>Before reload · {{matches|length}} &nbsp; / &nbsp; After reload · {{reloaded|length}} &nbsp; / &nbsp; {{'Identical IDs and positions' if same else 'Mismatch'}}</aside>
 <details>
 <summary>{{matches|length}} matches · {{'identical after reload' if same else 'reload mismatch'}}</summary>{{matches|join(' · ')}}</details>
 {% endif %}</article>
@@ -34,6 +35,3 @@
 {% if not comparison[1][2] %}No searchable terms remain after removal. An empty query cannot match.
 {% elif comparison[0][3]!=comparison[1][3] %}Removing stopwords eliminates missing query terms. All remaining stems occur in the document.
 {% else %}Changing the stopword setting did not change whether every query stem matched.{% endif %}</article></form>
-<h2>Lossless compression</h2>
-<article>{% for label,n in [('JSON',stats.original),('gzip',stats.compressed)] %}{{label}} · {{'{:,}'.format(n)}} bytes<meter value="{{n}}" max="{{stats.original}}"></meter>{% endfor %}
-<b>{{'%.2f'|format(stats.ratio)}} : 1 &nbsp; / &nbsp; {{'%.2f'|format(stats.saving)}}% saved</b><p>Verified identical bytes and postings after decompression. Saved {{'{:,}'.format(stats.original-stats.compressed)}} bytes.</p><p>Ratio = S / C &nbsp; · &nbsp; Savings = (1 − C / S) × 100%</p></article>

@@ -16,6 +16,9 @@ with sync_playwright() as pw:
         page = b.new_page(viewport={"width": width, "height": 900})
         for path in [
             "/demo",
+            "/search",
+            "/reformulation",
+            "/compression",
             "/",
             "/evaluation",
             "/index",
@@ -36,11 +39,22 @@ with sync_playwright() as pw:
             if "group=extra" in path or "method=v3" in path:
                 label = "extra" if "group=extra" in path else "results"
                 page.screenshot(path=f"evidence/{label}-{width}.png", full_page=True)
-            if path in ("/demo", "/evaluation", "/index"):
+            if path in ("/demo", "/evaluation", "/index", "/compression", "/search", "/reformulation"):
                 page.screenshot(path=f"evidence/{path[1:]}-{width}.png", full_page=True)
             if path == "/":
                 page.screenshot(path=f"evidence/test-{width}.png")
-        page.goto("http://127.0.0.1:5050")
+        page.goto("http://127.0.0.1:5050/")
+        assert page.locator(".launch a").count() == 5
+        page.click('.launch a[href="/compression"]')
+        assert "Restored index matches" in page.inner_text("body")
+        page.click('.tabs a[href="/reformulation"]')
+        assert "cells, igg" in page.inner_text("body")
+        assert page.locator(".run .hit").count() == 10
+        page.select_option('select[name="method"]', "v2")
+        page.fill("#rq", "coronavirus transmission")
+        page.click("button")
+        assert "Added terms · spread" in page.inner_text("body")
+        page.click('.tabs a[href="/search"]')
         for mode, q, expected in [
             ("Exact phrase", '"immune response"', "29 results"),
             ("Proximity", "covid NEAR/3 vaccine", "2 results"),

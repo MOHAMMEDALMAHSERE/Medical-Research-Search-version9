@@ -1,7 +1,7 @@
 """Local search UI. Launch from any directory with python app.py."""
 
 from flask import Flask, request, render_template
-from engine import Engine, MODES, preprocess, parse
+from engine import weighted_search, Engine, MODES, preprocess, parse
 from team import TEAM
 from evaluate import evaluate, METRICS, read
 from excerpts import excerpt
@@ -43,8 +43,56 @@ def demo():
     return render_template("base.html", tab="Demo", team=TEAM)
 
 
+SECTIONS = [
+    ("Home", "/", ""),
+    ("Search", "/search", "Find papers by keyword, phrase, distance or similarity."),
+    ("Reformulation", "/reformulation", "Expand a query and compare the first five papers."),
+    ("Text & Index", "/index", "Inspect tokens and trace a phrase through the index."),
+    ("Compression", "/compression", "Compare JSON and gzip sizes and verify the restored index."),
+    ("Evaluation", "/evaluation", "Compare precision, recall and F1 against relevance judgments."),
+]
+app.jinja_env.globals["sections"] = SECTIONS
+
+
 @app.get("/")
 def home():
+    if "q" in request.args or "mode" in request.args:
+        return search()  # Preserve existing query links.
+    return render_template("base.html", tab="Home", count=len(engine.by_id))
+
+
+@app.get("/reformulation")
+def reformulation():
+    q = request.args.get("q", "are there serological tests that detect antibodies to coronavirus?").strip()
+    method = "v2" if request.args.get("method") == "v2" else "v3"
+    context = dict(tab="Reformulation", q=q, method=method)
+    try:
+        if len(q) > 500:
+            raise ValueError("Use 500 characters or fewer.")
+        parse("Ranked", q)
+        baseline = engine.ranker.search(q, 5)
+        trace = None
+        if method == "v3":
+            trace = feedback(engine.ranker, q, 5)
+            expanded, revised, added = trace["rows"], trace["revised"], trace["added"]
+        else:
+            expanded, revised, added, _ = weighted_search(engine.ranker, q, 5)
+        ranks = {row["document_id"]: n for n, row in enumerate(baseline, 1)}
+        context.update(trace=trace, added=added, ranks=ranks, runs=[
+            ("Original", q, baseline), ("Expanded", revised, expanded)
+        ])
+    except ValueError as exc:
+        context["error"] = str(exc)
+    return render_template("base.html", **context)
+
+
+@app.get("/compression")
+def compression():
+    return render_template("base.html", tab="Compression", stats=engine.stats2)
+
+
+@app.get("/search")
+def search():
     q = request.args.get("q", "").strip()
     mode = request.args.get("mode", "Ranked")
     k = request.args.get("k", "5")
@@ -159,9 +207,10 @@ def index():
         warning = "Enter a phrase containing 1 to 12 tokens."
         tokens = []
     candidates, matches = positional(engine.positions, tokens) if tokens else ([], {})
-    same = bool(tokens) and (candidates, matches) == positional(
+    loaded, reloaded = positional(
         json.loads(engine.position_path.read_bytes()), tokens
-    )
+    ) if tokens else ([], {})
+    same = bool(tokens) and (candidates, matches) == (loaded, reloaded)
     doc = request.args.get("doc")
     if doc not in matches:
         doc = next(iter(matches), None)
@@ -173,11 +222,12 @@ def index():
         comparison.append((remove, words, keys, bool(keys) and set(keys) <= set(words)))
     return render_template(
         "base.html",
-        tab="Index lab",
+        tab="Text & Index",
         stats=engine.stats2,
         doc=doc,
         candidates=candidates,
         matches=matches,
+        reloaded=reloaded,
         index=engine.positions,
         title=title,
         query=query,

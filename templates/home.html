@@ -1,0 +1,8 @@
+<small>BEIR / TREC-COVID &nbsp; · &nbsp; {{'{:,}'.format(count)}} papers</small>
+<h1>Phase 2 Demonstration</h1>
+<p class="lead">Explore how the search engine processes, retrieves and evaluates medical literature.</p>
+<div class="launch">
+{% for title, url, description in sections[1:] %}
+<a href="{{url}}"><h2>{{title}} <span aria-hidden="true">↗</span></h2><p>{{description}}</p></a>
+{% endfor %}
+</div>

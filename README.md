@@ -14,7 +14,7 @@ Search 1,000 BEIR TREC-COVID records in a local Flask application. The system ke
 | Retrieval evaluation | [Information needs](evaluation/queries.csv) · [Judgments](evaluation/judgments.csv) · [Metrics](evaluate.py) · [Top five IDs and scores](evaluation/v3_results.csv) |
 | Query syntax | [Parser and postings](engine.py) · [Positive, negative and invalid cases](test_phase2.py) |
 | Reformulation | [Feedback term selection](feedback.py) · [Full expansion](evaluation/v1_results.csv) · [Weighted dictionary](evaluation/results.csv) · [Weighted feedback](evaluation/v3_results.csv) |
-| Text processing and compression | [Stopword comparison](app.py) · [Index lab](evidence/index-1360.png) · [JSON and gzip verification](evidence/verification.json) |
+| Text processing and compression | [Stopword comparison](app.py) · [Text & Index](evidence/index-1360.png) · [JSON and gzip verification](evidence/verification.json) |
 | Positional index | [Build, search and reload](engine.py) · [Persistence tests](test_phase2.py) |
 | Web interface | [Flask routes](app.py) · [Desktop](evidence/evaluation-1360.png) · [Mobile](evidence/evaluation-360.png) · [Browser checks](browser_test.py) |
 
@@ -29,6 +29,19 @@ python -m venv .venv
 ```
 
 On macOS/Linux use python3 to create the environment and .venv/bin/python in place of the Windows executable. Open http://127.0.0.1:5050 when the server starts. Ctrl+C exits. The application reads the bundled CSV and needs no network after installation.
+
+## Web interface
+
+Use these links after starting Flask. Each page runs against the same 1,000 records.
+
+| Page | Example | Preview |
+|---|---|---|
+| [Home](http://127.0.0.1:5050/) | Open any of the five sections | [Home](evidence/test-1360.png) |
+| [Search](http://127.0.0.1:5050/search) | Try `covid NEAR/3 vaccine` in Proximity mode | [Search](evidence/search-1360.png) |
+| [Reformulation](http://127.0.0.1:5050/reformulation) | Compare Q7 before and after feedback. Green highlights new arrivals, regardless of relevance. | [Comparison](evidence/reformulation-1360.png) |
+| [Text & Index](http://127.0.0.1:5050/index) | Trace `immune response` and compare stopword settings | [Index](evidence/index-1360.png) |
+| [Compression](http://127.0.0.1:5050/compression) | Check exact byte counts and restored postings | [Compression](evidence/compression-1360.png) |
+| [Evaluation](http://127.0.0.1:5050/evaluation) | Inspect top-five metrics. Green highlights judged positives. | [Scores](evidence/evaluation-1360.png) |
 
 ## Reproduction
 
@@ -61,7 +74,7 @@ For an optional browser check stop the server, install playwright with pip, run 
 | Exact phrase | "immune response" | 29 matches. "covid vaccine" has none. Quotes required. |
 | Proximity | covid NEAR/3 vaccine | Two matching documents. NEAR/1 has none. Positive token distance in either order. |
 
-In engine.py, build_positions retains all normalized tokens including numbers and stopwords without stemming. Positions count from zero, with one unused position between title and abstract. Phrase searches cannot cross that boundary. Proximity uses the combined sequence including the gap. A missing quote, zero distance or blank input produces a validation message. Indexed matching intersects posting keys before checking adjacency or distance. The Index lab shows a real match and the title-only stopword experiment on kqjp4y41. Retaining “a” blocks all-term matching of “a vaccine” because the title uses “the”. Removing articles on both sides matches vaccin.
+In engine.py, build_positions retains all normalized tokens including numbers and stopwords without stemming. Positions count from zero, with one unused position between title and abstract. Phrase searches cannot cross that boundary. Proximity uses the combined sequence including the gap. A missing quote, zero distance or blank input produces a validation message. Indexed matching intersects posting keys before checking adjacency or distance. The Text & Index shows a real match and the title-only stopword experiment on kqjp4y41. Retaining “a” blocks all-term matching of “a vaccine” because the title uses “the”. Removing articles on both sides matches vaccin.
 
 The first launch builds cache/positions.json. Later launches check the dataset and index digests before loading the file. Delete cache/ to force rebuilding if tokenization changes. Each launch verifies the phrase matches after reload, compresses the serialized data and checks both the decompressed bytes and parsed mapping. In the test environment, S = 2,560,996 bytes and C = 879,958 bytes. S/C = 2.91 and 100 × (1 − C/S) = 65.64% saved. Repeated keys and position patterns compress well. gzip size may vary across environments.
 
@@ -139,7 +152,7 @@ Run audit.py for all 41 other BEIR topics with at least one judged positive in t
 
 ### Walkthrough
 
-Search for coronavirus transmission with expansion on. Inspect the highlighted passage and the weight label. Search for covid vaccine immune response to see how repeated stems are handled. The reported time covers server search before excerpt formatting, network and rendering. In Index lab, try immune response, then covid vaccine. Inspect a matching document and compare both stopword settings. The lab compares every requested phrase with a fresh read of the JSON file. For a no-match query, identical empty sets also pass the check. The compression record under evidence/ is one reference run. Your local sizes may differ.
+Search for coronavirus transmission with expansion on. Inspect the highlighted passage and the weight label. Search for covid vaccine immune response to see how repeated stems are handled. The reported time covers server search before excerpt formatting, network and rendering. In Text & Index, try immune response, then covid vaccine. Inspect a matching document and compare both stopword settings. The page compares every requested phrase with a fresh read of the JSON file. For a no-match query, identical empty sets also pass the check. Open Compression for a size comparison. The compression record under evidence/ is one reference run. Your local sizes may differ.
 
 ## Team demonstration and sources
 
