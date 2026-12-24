@@ -1,0 +1,45 @@
+<small>TREC-COVID &nbsp; / &nbsp; TOP 5</small>
+<h1>Retrieval evaluation</h1>
+<div class="switch"><a class="pill {{'chosen' if not extra}}" href="/evaluation">Coursework · 5</a>
+<a class="pill {{'chosen' if extra}}" href="/evaluation?group=extra&topic=7">Additional check · 41</a></div>
+<p>{% if extra %}These 41 other topics have judged positives in the sample. Their results are separate from the coursework means.{% else %}Original uses TF-IDF alone. V1 adds full-weight terms. V2 uses a weighted dictionary. V3 combines dictionary terms with feedback from the first five papers.{% endif %}</p>
+<div class="grid three">{% for name in metrics %}{% set n=loop.index0 %}
+<section class="card"><small>Mean {{name}}</small>
+{% for label,score in bars %}
+<div class="bar"><span>{{label}}</span><i><em class="ver{{label}}" style="width:{{score[n]*100}}%"></em></i><b>{{'%.3f'|format(score[n])}}</b></div>
+{% endfor %}
+<div class="delta">V3 vs original &nbsp; {{'%+.3f'|format(bars[-1][1][n]-bars[0][1][n])}}</div>
+</section>{% endfor %}</div>
+<h2>Topic comparison</h2>
+{% if not extra %}{% for name in ['v2','v3'] %}<a class="pill {{'chosen' if name==version}}" href="?version={{name}}&topic={{case.qid}}#breakdown">Original → {{name|upper}}</a>{% endfor %}{% endif %}
+<aside id="breakdown"><b>{{version|upper}} vs original</b> · {{wins}} improved &nbsp; / &nbsp; {{ties}} unchanged &nbsp; / &nbsp; {{losses}} declined by judged hits at five.
+{% if extra %}Improved topics · {{improved_ids|join(', ') or 'none'}}. Interpret this exploratory check separately.{% else %}A paper can move down within the first five without changing these metrics.{% endif %}</aside>
+{% if extra %}
+<details>
+<summary>All 41 topic scores</summary>{% endif %}
+<article class="matrix">
+<table>
+<thead><tr><th>Topic</th>{% for m in metrics %}<th>{{m}}</th>{% endfor %}</tr></thead>
+<tbody>{% for c in cases %}<tr class="{{'current' if c==case}}"><th><a href="?version={{version}}&group={{group}}&topic={{c.qid}}#compare">Q{{c.qid}} ↘</a></th>{% for m in metrics %}{% set j=loop.index0 %}<td>{{'%.3f'|format(c.runs[0].scores[j])}} <span>→</span> {{'%.3f'|format(c.runs[1].scores[j])}}</td>{% endfor %}</tr>{% endfor %}</tbody></table></article>
+{% if extra %}</details>{% endif %}
+<div id="compare"></div>
+<h2>Inspect a topic</h2>
+{% if extra %}<form class="topicpicker" action="/evaluation#compare">
+<input type="hidden" name="group" value="extra">
+<label>Browse all 41 topics
+<select name="topic" aria-label="Select additional topic">{% for t in cases %}<option value="{{t.qid}}" {{'selected' if t==case}}>Q{{t.qid}} · {{t.text}}</option>{% endfor %}</select></label>
+<button>View</button></form>{% endif %}
+{% for c in cases if not extra or c.qid in improved_ids or c==case %}<a class="pill {{'chosen' if c==case}}" aria-current="{{'page' if c==case else 'false'}}" href="?topic={{c.qid}}&version={{version}}&group={{group}}#compare">Q{{c.qid}}</a>{% endfor %}
+<h3>{{case.information_need or case.text}}</h3><p>Added terms · {{case.added|join(', ') or 'None'}}{% if case.skipped %}<br>Skipped · {{case.skipped|join(', ')}}{% endif %}</p>
+{% if version=='v3' %}{{sources(case)}}{% endif %}
+<details>
+<summary>{{case.relevant|length}} judged relevant documents</summary>{{case.relevant|join(' · ')}}</details>
+<div class="grid">{% for r in case.runs %}
+<article><small>{{version|upper if r.label=='Expanded' else 'Original'}}</small>
+<h3>{{r.query}}</h3>
+<div class="meta">{% for m in metrics %}<b>{{m}} {{'%.3f'|format(r.scores[loop.index0])}}</b>{% endfor %}</div>
+{% for d in r.docs %}{% set grade=case.grades.get(d.document_id) %}
+<div class="hit {{'positive' if grade else ('negative' if grade==0 else 'neutral')}}"><code>{{loop.index}} / {{d.document_id}} · {{'Relevant' if grade else ('Unjudged' if grade==none else 'Nonrelevant')}}</code><br><a href="/paper/{{d.document_id}}" target="_blank" rel="noopener">{{d.title}} ↗</a></div>
+{% endfor %}</article>{% endfor %}</div>
+<aside>{{case.explanation}}</aside>
+<p>Grades 1 and 2 count as hits. Unjudged records earn no credit. Recall covers known positives in this sample only. Precision always uses five slots.</p>

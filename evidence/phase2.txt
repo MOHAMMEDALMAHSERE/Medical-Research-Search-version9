@@ -1,0 +1,25 @@
+test_cases (test_phase2.PhaseTwo.test_cases) ... ok
+test_context (test_phase2.PhaseTwo.test_context) ... ok
+test_controlled (test_phase2.PhaseTwo.test_controlled) ... ok
+test_distance (test_phase2.PhaseTwo.test_distance) ... ok
+test_frozen (test_phase2.PhaseTwo.test_frozen) ... ok
+test_live_lab (test_phase2.PhaseTwo.test_live_lab) ... ok
+test_metrics (test_phase2.PhaseTwo.test_metrics) ... ok
+test_persistence (test_phase2.PhaseTwo.test_persistence) ... ok
+test_phrase (test_phase2.PhaseTwo.test_phrase) ... ok
+test_positions (test_phase2.PhaseTwo.test_positions) ... ok
+test_skip_reasons (test_phase2.PhaseTwo.test_skip_reasons) ... ok
+test_topic_explanations (test_phase2.PhaseTwo.test_topic_explanations) ... ok
+test_validation (test_phase2.PhaseTwo.test_validation) ... ok
+test_web (test_phase2.PhaseTwo.test_web) ... ok
+test_weight_equivalence (test_phase2.PhaseTwo.test_weight_equivalence) ... ok
+test_k_and_missing (test_v3.FeedbackTests.test_k_and_missing) ... ok
+test_original_is_frozen (test_v3.FeedbackTests.test_original_is_frozen) ... ok
+test_other_topics (test_v3.FeedbackTests.test_other_topics) ... ok
+test_sources (test_v3.FeedbackTests.test_sources) ... ok
+test_ui (test_v3.FeedbackTests.test_ui) ... ok
+
+----------------------------------------------------------------------
+Ran 20 tests in 5.072s
+
+OK

@@ -1,0 +1,13 @@
+qid,run,query,added_terms,top_five_ids,P@5,R@5,F1@5
+1,Original,what is the origin of COVID-19,,cgvj10r2 1nu8trfv tnatdz4r 07uzz649 ra28885e,0.0,0.0,0
+1,Expanded,what is the origin of COVID-19 source emergence,source emergence,cgvj10r2 1nu8trfv tnatdz4r 07uzz649 xjqbmryh,0.0,0.0,0
+6,Original,what types of rapid testing for Covid-19 have been developed?,,gp4i8xhv c2v4k164 1nu8trfv q1o3ocu6 tnatdz4r,0.4,0.25,0.3076923076923077
+6,Expanded,what types of rapid testing for Covid-19 have been developed? fast diagnostics,fast diagnostics,gp4i8xhv c2v4k164 1nu8trfv q1o3ocu6 peu8mhck,0.4,0.25,0.3076923076923077
+13,Original,what are the transmission routes of coronavirus?,,nlzdto1h 4zyfc0y4 mgk8jgaf 7qd03xfi 36gbl7tu,0.4,0.18181818181818182,0.25000000000000006
+13,Expanded,what are the transmission routes of coronavirus? spread pathways,spread pathways,nlzdto1h 4zyfc0y4 36gbl7tu 8aj97x4n 7qd03xfi,0.4,0.18181818181818182,0.25000000000000006
+38,Original,What is the mechanism of inflammatory response and pathogenesis of COVID-19 cases?,,nca54twe cgvj10r2 04esvfhp 5xcm23f2 07uzz649,0.2,0.1111111111111111,0.14285714285714285
+38,Expanded,What is the mechanism of inflammatory response and pathogenesis of COVID-19 cases? inflammation pathophysiology,inflammation pathophysiology,nca54twe cgvj10r2 04esvfhp al94gxjw 5xcm23f2,0.2,0.1111111111111111,0.14285714285714285
+39,Original,What is the mechanism of cytokine storm syndrome on the COVID-19?,,57qod8v1 g7dli0a8 04esvfhp xrjh2zan bvi7cieo,0.4,0.25,0.3076923076923077
+39,Expanded,What is the mechanism of cytokine storm syndrome on the COVID-19? release,release,57qod8v1 04esvfhp g7dli0a8 xrjh2zan bvi7cieo,0.4,0.25,0.3076923076923077
+Mean,Original,,,,0.28,0.15858585858585858,0.20164835164835165
+Mean,Expanded,,,,0.28,0.15858585858585858,0.20164835164835165
