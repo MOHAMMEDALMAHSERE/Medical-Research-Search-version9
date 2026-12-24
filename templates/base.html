@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{tab}} · Medical Research Search</title><link rel="stylesheet" href="/static/main.css"></head>
+<body>
+<header><nav><a class="brand" href="/"><svg viewBox="0 0 36 36" width="36" height="36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#14685b"/><path d="M9 9q18 0 18 18M9 27Q9 9 27 9M14 12h8m-9 11h10" fill="none" stroke="#e4fbd9" stroke-width="2.4" stroke-linecap="round"/></svg>Medical Research Search</a>
+<div class="tabs">{% for name,url in [('Search','/'),('Evaluation','/evaluation'),('Index lab','/index')] %}<a href="{{url}}" class="{{'active' if tab==name}}">{{name}}</a>{% endfor %}</div></nav></header>
+<main>
+{% macro sources(info) %}
+{% if info %}<details class="origin"><summary>How the terms were chosen · {{info.seeds|length}} seed papers</summary>
+<p>The first five results are treated as possible matches. A feedback term must appear in at least two. {{info.eligible}} terms passed the filters.</p>
+{% for t in info.evidence %}<div class="originrow"><b>{{t.word}}</b> · {{t.source}}{% if t.ids %} · {{'%.4f'|format(t.mean)}} mean TF-IDF<br>{% for i in t.ids %}<a href="/paper/{{i}}" target="_blank" rel="noopener">{{i}} ↗</a> {% endfor %}{% endif %}</div>{% endfor %}
+<p>These suggestions can shift the topic. They use no relevance labels.</p></details>{% endif %}
+{% endmacro %}
+{% if tab=='Demo' %}
+<small>Al al-Bayt University · Information Retrieval 902333</small>
+<h1>Medical Research Search Team</h1>
+<p>Phase 2 &nbsp; / &nbsp; TREC-COVID &nbsp; / &nbsp; Dr. Manar Mizher</p>
+<article class="roster">{% for name,role,task in team %}
+<a href="/" data-presenter="{{name}}"><strong lang="ar" dir="rtl">{{name}}</strong><span>{{role}}</span><b>→</b></a>
+{% endfor %}</article>
+<p>Select a speaker to keep their name on the web pages in this tab. <a href="/" data-presenter="">Exit presentation mode</a></p>
+{% elif tab=='Paper' %}<a class="pill" href="/">← Search</a><article><small>TREC-COVID / {{paper.document_id}}</small><h2>{{paper.title}}</h2><p>{{paper.text}}</p></article>
+{% elif tab=='Search' %}
+{% include 'search.html' %}
+{% elif tab=='Evaluation' %}
+{% include 'evaluation.html' %}
+{% else %}
+{% include 'index.html' %}
+{% endif %}
+</main>
+<div id="speaker" hidden><a href="/demo" aria-label="Change speaker"><span lang="ar" dir="rtl"></span> · Team</a></div>
+<script src="/static/presenter.js"></script>
+<footer><a href="/demo">Team demo</a> &nbsp; · &nbsp; Al al-Bayt University &nbsp; · &nbsp; Information Retrieval 902333 &nbsp; · &nbsp; BEIR / TREC-COVID</footer></body></html>

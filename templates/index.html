@@ -1,0 +1,39 @@
+<small>CHAPTERS 6 & 7</small>
+<h1>Index lab</h1>
+<form action="/index">
+<h2>Phrase trace</h2>
+<article>
+<label for="phrase">Trace any phrase in the collection</label>
+<div class="line"><input id="phrase" name="phrase" value="{{phrase}}" maxlength="130">
+<button>Trace phrase</button></div>
+{% if warning %}
+<div class="error">{{warning}}</div>
+{% else %}
+<div class="facts"><span><b>{{candidates|length}}</b> candidates</span><span><b>{{matches|length}}</b> exact matches</span><span><b>{{candidates|length-matches|length}}</b> excluded</span></div>
+<p>Intersect the document IDs for every term, then check adjacent positions in order.</p>
+{% if doc %}
+<label>Inspect match
+<select name="doc" onchange="this.form.submit()">{% for d in matches %}<option {{'selected' if d==doc}}>{{d}}</option>{% endfor %}</select></label>
+{% for t in tokens %}<p><code>{{t}} → {{doc}} → {{index[t][doc]}}</code></p>{% endfor %}
+<div class="positions">{% for t in tokens %}
+<div><small>{{matches[doc][loop.index0]}}</small><br>{{t}}</div>
+{% endfor %}</div>
+{% else %}<p>No matches. Try “immune response”.</p>{% endif %}
+<p>Positions start at zero and retain stopwords. One unused position separates the title and abstract.</p>
+<details>
+<summary>{{matches|length}} matches · {{'identical after reload' if same else 'reload mismatch'}}</summary>{{matches|join(' · ')}}</details>
+{% endif %}</article>
+<h2>Stopword comparison</h2>
+<article>
+<label>Document text<input class="wide" name="title" value="{{title}}" maxlength="600"></label>
+<label>Query<input class="wide" name="terms" value="{{query}}" maxlength="150"></label>
+<button>Compare tokens</button>
+{% for remove,words,keys,hit in comparison %}
+<div class="hit"><b>{{'Remove' if remove else 'Retain'}} stopwords · {{'Match' if hit else 'No match'}}</b><p>Document → {{words|join(' · ') or 'No terms'}}<br>Query → {{keys|join(' · ') or 'No terms'}}</p></div>
+{% endfor %}
+{% if not comparison[1][2] %}No searchable terms remain after removal. An empty query cannot match.
+{% elif comparison[0][3]!=comparison[1][3] %}Removing stopwords eliminates missing query terms. All remaining stems occur in the document.
+{% else %}Changing the stopword setting did not change whether every query stem matched.{% endif %}</article></form>
+<h2>Lossless compression</h2>
+<article>{% for label,n in [('JSON',stats.original),('gzip',stats.compressed)] %}{{label}} · {{'{:,}'.format(n)}} bytes<meter value="{{n}}" max="{{stats.original}}"></meter>{% endfor %}
+<b>{{'%.2f'|format(stats.ratio)}} : 1 &nbsp; / &nbsp; {{'%.2f'|format(stats.saving)}}% saved</b><p>Verified identical bytes and postings after decompression. Saved {{'{:,}'.format(stats.original-stats.compressed)}} bytes.</p><p>Ratio = S / C &nbsp; · &nbsp; Savings = (1 − C / S) × 100%</p></article>
