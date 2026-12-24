@@ -1,6 +1,24 @@
-# Medical Research Search · Phase 2 / V3
+# Medical Research Search · Phase 2
 
-Local Flask interface for the original 1,000-document TREC-COVID sample. The source snapshot is [ce88009](https://github.com/MOHAMMEDALMAHSERE/Medical-Research-Search-version9/tree/ce88009). Phase 1 scripts and document IDs remain intact. The snapshot contains the original Phase 1 documentation.
+**Al al-Bayt University · Information Retrieval 902333 · Medical Research Search Team**
+
+Search 1,000 BEIR TREC-COVID records in a local Flask application. The system keeps the Phase 1 document IDs, Boolean search and TF-IDF cosine ranker. It adds positional search and lets users compare rankings before and after query expansion.
+
+[Project PDF and team contributions](docs/Phase2_Project.pdf) · [Run locally](#start) · [Evaluation findings](#findings) · [Test evidence](evidence/)
+
+## Phase 2 submission
+
+| Requirement | Code and evidence |
+|---|---|
+| Collection and setup | [Documents](Step_03_Preprocessing/dataset/documents.csv) · [Sampling procedure and IDs](Step_03_Preprocessing/dataset/dataset_report.json) · [Dependencies](requirements.txt) |
+| Retrieval evaluation | [Information needs](evaluation/queries.csv) · [Judgments](evaluation/judgments.csv) · [Metrics](evaluate.py) · [Top five IDs and scores](evaluation/v3_results.csv) |
+| Query syntax | [Parser and postings](engine.py) · [Positive, negative and invalid cases](test_phase2.py) |
+| Reformulation | [Feedback term selection](feedback.py) · [Full expansion](evaluation/v1_results.csv) · [Weighted dictionary](evaluation/results.csv) · [Weighted feedback](evaluation/v3_results.csv) |
+| Text processing and compression | [Stopword comparison](app.py) · [Index lab](evidence/index-1360.png) · [JSON and gzip verification](evidence/verification.json) |
+| Positional index | [Build, search and reload](engine.py) · [Persistence tests](test_phase2.py) |
+| Web interface | [Flask routes](app.py) · [Desktop](evidence/evaluation-1360.png) · [Mobile](evidence/evaluation-360.png) · [Browser checks](browser_test.py) |
+
+The [Final_Submission folder](Final_Submission/) archives Phase 1 only. Its deadlines and submission links apply to the earlier milestone. The [Phase 1 snapshot](https://github.com/MOHAMMEDALMAHSERE/Medical-Research-Search-version9/tree/ce88009) preserves the original documentation.
 
 ## Start
 
@@ -16,7 +34,7 @@ On macOS/Linux use python3 to create the environment and .venv/bin/python in pla
 
 ## Reproduction
 
-With the environment active run the following commands separately.
+Stop the running web server with Ctrl+C. In PowerShell, run `.\.venv\Scripts\Activate.ps1` to activate the environment or replace `python` below with `.\.venv\Scripts\python.exe`. On macOS or Linux, run `source .venv/bin/activate`. Run each command from the project root.
 
 ```sh
 python Testing/test_system.py
@@ -26,7 +44,14 @@ python audit.py
 python compare.py
 ```
 
-Evaluation regenerates evaluation/results.csv. For an optional browser check stop the server, install playwright with pip, run `python -m playwright install chromium`, then `python browser_test.py`. The check starts its own server on port 5050. See evidence/ for captured desktop and narrow screens, test logs and the index verification record.
+The test suites cover [15 Phase 1 tests](evidence/phase1.txt) and [20 Phase 2 tests](evidence/phase2.txt). The optional browser test runs separately. See the [reference environment](evidence/environment.txt) for the package versions used in the recorded run.
+
+- `evaluate.py` writes V2 results and weight comparisons.
+- `audit.py` checks V2 on the additional 41 topics.
+- `compare.py` writes V3 results for both groups and replaces the blank review template. Save any manual judgments separately first.
+- V1 results are an archived baseline. The application reads these scores from the bundled CSV.
+
+For an optional browser check stop the server, install playwright with pip, run `python -m playwright install chromium`, then `python browser_test.py`. The check starts its own server on port 5050. See evidence/ for captured desktop and narrow screens, test logs and the index verification record.
 
 ## Search modes
 
@@ -58,6 +83,18 @@ Ranked search starts with expansion off. Select Expand query, then choose V3 (fe
 4. Append the terms, scale the added coordinates by 0.25, and use the same fitted ranker and cosine score. Unsupported queries can remain unchanged. Only expansion is changed.
 
 ### Findings
+
+Across the five coursework topics, V3 retrieved seven judged positives in 25 slots, matching the original total. V1 retrieved five. Q13 illustrates how ranks can change while the number of hits stays constant.
+
+| Topic | Known positives | Original hits | V3 hits | P@5 for both | R@5 for both | F1@5 for both |
+|---|---:|---:|---:|---:|---:|---:|
+| Q1 | 8 | 0 | 0 | 0.000 | 0.000 | 0.000 |
+| Q6 | 8 | 2 | 2 | 0.400 | 0.250 | 0.308 |
+| Q13 | 11 | 2 | 2 | 0.400 | 0.182 | 0.250 |
+| Q38 | 9 | 1 | 1 | 0.200 | 0.111 | 0.143 |
+| Q39 | 8 | 2 | 2 | 0.400 | 0.250 | 0.308 |
+
+#### Mean scores by experiment
 
 | Evaluation set | Run | P@5 | R@5 | F1@5 |
 |---|---|---:|---:|---:|
@@ -106,8 +143,8 @@ Run audit.py for all 41 other BEIR topics with at least one judged positive in t
 
 Search for coronavirus transmission with expansion on. Inspect the highlighted passage and the weight label. Search for covid vaccine immune response to see how repeated stems are handled. The reported time covers server search before excerpt formatting, network and rendering. In Index lab, try immune response, then covid vaccine. Inspect a matching document and compare both stopword settings. The lab compares every requested phrase with a fresh read of the JSON file. For a no-match query, identical empty sets also pass the check. The compression record under evidence/ is one reference run. Your local sizes may differ.
 
-## Submission
+## Team demonstration and sources
 
-The [project PDF](docs/Phase2_Project.pdf) lists the team, completed work and evaluation results. Open [the local team page](http://127.0.0.1:5050/demo) after startup. Select the current speaker and stay in that browser tab. Use an overlay in the recording when switching to code. Earlier submission links in the Git history apply to Phase 1 only.
+The [project PDF](docs/Phase2_Project.pdf) lists the team, completed work and evaluation results. Open [the local team page](http://127.0.0.1:5050/demo) after startup. Select the current speaker and stay in that browser tab. Use an overlay in the recording when switching to code. The team video is a separate deliverable.
 
 Sources include [BEIR TREC-COVID queries and corpus](https://huggingface.co/datasets/BeIR/trec-covid), the judgments linked above, Dr. Manar Mizher’s chapters 3–7 and Phase 2 guide, [Flask](https://flask.palletsprojects.com/), [scikit-learn](https://scikit-learn.org/), [NLTK](https://www.nltk.org/) and Python gzip. Observe the original collection and article terms before redistribution. ChatGPT assisted with implementation, interface design, testing, analysis and documentation.
